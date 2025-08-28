@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Matrix Command Center - CMD & PowerShell</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&display=swap');
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            background-color: #000;
+            color: #0f0;
+            font-family: 'Orbitron', monospace;
+            overflow-x: hidden;
+            position: relative;
+        }
+        
+        /* Fondo Matrix */
+        #matrix-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            opacity: 0.15;
+        }
+        
+        /* Contenedor principal */
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+            position: relative;
+            z-index: 1;
+        }
+        
+        /* Header */
+        header {
+            text-align: center;
+            padding: 40px 0;
+            border-bottom: 2px solid #0f0;
+            margin-bottom: 40px;
+            position: relative;
+        }
+        
+        h1 {
+            font-size: 3.5rem;
+            font-weight: 900;
+            text-shadow: 0 0 10px #0f0, 0 0 20px #0f0;
+            animation: glow 2s ease-in-out infinite alternate;
+            letter-spacing: 3px;
+        }
+        
+        @keyframes glow {
+            from { text-shadow: 0 0 10px #0f0, 0 0 20px #0f0; }
+            to { text-shadow: 0 0 20px #0f0, 0 0 30px #0f0, 0 0 40px #0f0; }
+        }
+        
+        .subtitle {
+            font-size: 1.2rem;
+            margin-top: 10px;
+            color: #8f8;
+        }
+        
+        /* Secciones */
+        section {
+            margin-bottom: 50px;
+            padding: 25px;
+            background: rgba(0, 20, 0, 0.7);
+            border: 1px solid #0f0;
+            border-radius: 5px;
+            box-shadow: 0 0 15px rgba(0, 255, 0, 0.3);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        section::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 3px;
+            background: linear-gradient(90deg, transparent, #0f0, transparent);
+            animation: scan 8s linear infinite;
+        }
+        
+        @keyframes scan {
+            0% { transform: translateX(-100%); }
+            100% { transform: translateX(100%); }
+        }
+        
+        h2 {
+            font-size: 2.2rem;
+            margin-bottom: 20px;
+            color: #0f0;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            position: relative;
+            display: inline-block;
+        }
+        
+        h2::after {
+            content: "";
+            position: absolute;
+            bottom: -5px;
+            left: 0;
+            width: 100%;
+            height: 2px;
+            background: #0f0;
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+        
+        p, li {
+            line-height: 1.6;
+            margin-bottom: 15px;
+            font-size: 1.1rem;
+        }
+        
+        /* Tabla de comandos */
+        .command-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+            background: rgba(0, 30, 0, 0.5);
+        }
+        
+        .command-table th, .command-table td {
+            padding: 12px 15px;
+            text-align: left;
+            border-bottom: 1px solid #0a0;
+        }
+        
+        .command-table th {
+            background: rgba(0, 50, 0, 0.7);
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        
+        .command-table tr:hover {
+            background: rgba(0, 100, 0, 0.2);
+            box-shadow: 0 0 8px rgba(0, 255, 0, 0.4);
+        }
+        
+        /* Terminal */
+        .terminal {
+            background: #000;
+            border: 2px solid #0f0;
+            border-radius: 5px;
+            padding: 20px;
+            margin: 20px 0;
+            font-family: 'Courier New', monospace;
+            box-shadow: 0 0 20px rgba(0, 255, 0, 0.3);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .terminal::before {
+            content: "TERMINAL";
+            position: absolute;
+            top: 5px;
+            right: 10px;
+            font-size: 0.8rem;
+            color: #0f0;
+            opacity: 0.7;
+        }
+        
+        .terminal-line {
+            margin: 8px 0;
+            display: flex;
+            align-items: center;
+        }
+        
+        .prompt {
+            color: #0f0;
+            margin-right: 10px;
+        }
+        
+        .command {
+            color: #0ff;
+            flex: 1;
+        }
+        
+        .output {
+            color: #8f8;
+            margin-left: 20px;
+            font-style: italic;
+        }
+        
+        /* Efectos interactivos */
+        .matrix-rain {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+        }
+        
+        /* Footer */
+        footer {
+            text-align: center;
+            padding: 30px 0;
+            margin-top: 50px;
+            border-top: 1px solid #0a0;
+            color: #8f8;
+            font-size: 0.9rem;
+        }
+        
+        /* Responsive */
+        @media (max-width: 768px) {
+            h1 { font-size: 2.5rem; }
+            h2 { font-size: 1.8rem; }
+            section { padding: 15px; }
+            .command-table th, .command-table td { padding: 8px 10px; }
+        }
+    </style>
+</head>
+<body>
+    <!-- Fondo Matrix -->
+    <canvas id="matrix-bg"></canvas>
+    
+    <div class="container">
+        <header>
+            <h1>MATRIX COMMAND CENTER</h1>
+            <p class="subtitle">Dominando el arte de la línea de comandos</p>
+        </header>
+        
+        <section>
+            <h2>Introducción a la Terminal</h2>
+            <p>La línea de comandos es la interfaz más poderosa entre el humano y la máquina. A diferencia de las interfaces gráficas, te permite controlar el sistema con precisión quirúrgica, automatizar tareas y acceder a funciones ocultas del sistema operativo.</p>
+            <p>En el mundo Matrix, los operadores utilizan terminales para hackear sistemas, navegar por la red y manipular la realidad. Aquí aprenderás a dominar las herramientas más importantes de Windows: CMD y PowerShell.</p>
+        </section>
+        
+        <section>
+            <h2>CMD (Símbolo del sistema)</h2>
+            <p>El Símbolo del sistema (CMD) es la interfaz de línea de comandos tradicional de Windows. Basado en el antiguo MS-DOS, sigue siendo una herramienta fundamental para administración del sistema y tareas básicas.</p>
+            
+            <div class="terminal">
+                <div class="terminal-line">
+                    <span class="prompt">C:\></span>
+                    <span class="command">ver</span>
+                </div>
+                <div class="terminal-line">
+                    <span class="output">Versión de Microsoft Windows [10.0.19045.3693]</span>
+                </div>
+            </div>
+            
+            <h3>Características principales:</h3>
+            <ul>
+                <li>Interfaz heredada de MS-DOS</li>
+                <li>Comandos básicos para administración de archivos</li>
+                <li>Soporte para scripts batch (.bat)</li>
+                <li>Acceso directo a funciones del sistema</li>
+            </ul>
+        </section>
+        
+        <section>
+            <h2>PowerShell</h2>
+            <p>PowerShell es la evolución moderna de la línea de comandos en Windows. Combina la simplicidad de la línea de comandos con el poder de un lenguaje de scripting completo, orientado a objetos.</p>
+            
+            <div class="terminal">
+                <div class="terminal-line">
+                    <span class="prompt">PS C:\></span>
+                    <span class="command">Get-Process | Where-Object {$_.CPU -gt 10}</span>
+                </div>
+                <div class="terminal-line">
+                    <span class="output">Handles  NPM(K)    PM(K)      WS(K)     CPU(s)     Id  SI ProcessName</span>
+                </div>
+                <div class="terminal-line">
+                    <span class="output">-------  ------    -----      -----     ------     --  -- -----------</span>
+                </div>
+                <div class="terminal-line">
+                    <span class="output">    843      43    82368     104436      12.45   4567   2 chrome</span>
+                </div>
+            </div>
+            
+            <h3>Ventajas sobre CMD:</h3>
+            <ul>
+                <li>Basado en objetos .NET en lugar de texto plano</li>
+                <li>Comandos más consistentes (Verb-Noun)</li>
+                <li>Pipeline avanzado para procesamiento de datos</li>
+                <li>Acceso completo a la API de Windows</li>
+                <li>Integración con WMI y Active Directory</li>
+            </ul>
+        </section>
+        
+        <section>
+            <h2>Comandos Esenciales</h2>
+            <table class="command-table">
+                <thead>
+                    <tr>
+                        <th>Comando</th>
+                        <th>Descripción</th>
+                        <th>Ejemplo</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>dir / ls</td>
+                        <td>Listar archivos y directorios</td>
+                        <td>dir C:\Users</td>
+                    </tr>
+                    <tr>
+                        <td>cd</td>
+                        <td>Cambiar directorio</td>
+                        <td>cd \Windows\System32</td>
+                    </tr>
+                    <tr>
+                        <td>mkdir / md</td>
+                        <td>Crear directorio</td>
+                        <td>mkdir C:\NuevoDirectorio</td>
+                    </tr>
+                    <tr>
+                        <td>del / rm</td>
+                        <td>Eliminar archivos</td>
+                        <td>del archivo.txt</td>
+                    </tr>
+                    <tr>
+                        <td>copy / cp</td>
+                        <td>Copiar archivos</td>
+                        <td>copy origen.txt destino.txt</td>
+                    </tr>
+                    <tr>
+                        <td>ipconfig</td>
+                        <td>Configuración de red</td>
+                        <td>ipconfig /all</td>
+                    </tr>
+                    <tr>
+                        <td>ping</td>
+                        <td>Probar conectividad</td>
+                        <td>ping google.com</td>
+                    </tr>
+                    <tr>
+                        <td>tasklist</td>
+                        <td>Ver procesos en ejecución</td>
+                        <td>tasklist /v</td>
+                    </tr>
+                    <tr>
+                        <td>Get-Service</td>
+                        <td>Listar servicios (PowerShell)</td>
+                        <td>Get-Service | Where-Object {$_.Status -eq 'Running'}</td>
+                    </tr>
+                    <tr>
+                        <td>Get-EventLog</td>
+                        <td>Ver registros del sistema</td>
+                        <td>Get-EventLog -LogName System -Newest 10</td>
+                    </tr>
+                </tbody>
+            </table>
+        </section>
+        
+        <section>
+            <h2>Consejos de Operador</h2>
+            <ul>
+                <li><strong>Usa Tab</strong> para autocompletar comandos y rutas</li>
+                <li><strong>Flechas arriba/abajo</strong> para navegar historial de comandos</li>
+                <li><strong>Ctrl+C</strong> para detener procesos en ejecución</li>
+                <li><strong>help / Get-Help</strong> para obtener ayuda sobre comandos</li>
+                <li><strong>redirige salida</strong> con > (sobrescribir) o >> (agregar)</li>
+                <li><strong>usa |</strong> para conectar comandos (pipeline)</li>
+            </ul>
+            
+            <div class="terminal">
+                <div class="terminal-line">
+                    <span class="prompt">C:\></span>
+                    <span class="command">help dir > comandos.txt</span>
+                </div>
+                <div class="terminal-line">
+                    <span class="output">Información guardada en comandos.txt</span>
+                </div>
+            </div>
+        </section>
+        
+        <footer>
+            <p>Matrix Command Center © 2023 | "No hay cuchara" - Recuerda: La línea de comandos es la puerta a la verdadera libertad digital</p>
+        </footer>
+    </div>
+
+    <script>
+        // Efecto Matrix en el fondo
+        const canvas = document.getElementById('matrix-bg');
+        const ctx = canvas.getContext('2d');
+        
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+        
+        const matrix = "ABCDEFGHIJKLMNOPQRSTUVWXYZ123456789@#$%^&*()*&^%+-/~{[|`]}";
+        const matrixArray = matrix.split("");
+        
+        const fontSize = 10;
+        const columns = canvas.width / fontSize;
+        
+        const drops = [];
+        for(let x = 0; x < columns; x++) {
+            drops[x] = 1;
+        }
+        
+        function drawMatrix() {
+            ctx.fillStyle = 'rgba(0, 0, 0, 0.04)';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            
+            ctx.fillStyle = '#0f0';
+            ctx.font = fontSize + 'px monospace';
+            
+            for(let i = 0; i < drops.length; i++) {
+                const text = matrixArray[Math.floor(Math.random() * matrixArray.length)];
+                ctx.fillText(text, i * fontSize, drops[i] * fontSize);
+                
+                if(drops[i] * fontSize > canvas.height && Math.random() > 0.975) {
+                    drops[i] = 0;
+                }
+                drops[i]++;
+            }
+        }
+        
+        setInterval(drawMatrix, 35);
+        
+        // Efecto de escritura en terminal
+        const terminalLines = document.querySelectorAll('.terminal-line .command');
+        
+        terminalLines.forEach(line => {
+            const text = line.textContent;
+            line.textContent = '';
+            let i = 0;
+            
+            const typeWriter = () => {
+                if (i < text.length) {
+                    line.textContent += text.charAt(i);
+                    i++;
+                    setTimeout(typeWriter, 50 + Math.random() * 100);
+                }
+            };
+            
+            // Iniciar efecto cuando el elemento es visible
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        typeWriter();
+                        observer.unobserve(entry.target);
+                    }
+                });
+            });
+            
+            observer.observe(line);
+        });
+        
+        // Efecto hover en tabla
+        const tableRows = document.querySelectorAll('.command-table tbody tr');
+        
+        tableRows.forEach(row => {
+            row.addEventListener('mouseenter', () => {
+                row.style.transform = 'scale(1.02)';
+                row.style.transition = 'transform 0.3s ease';
+            });
+            
+            row.addEventListener('mouseleave', () => {
+                row.style.transform = 'scale(1)';
+            });
+        });
+        
+        // Redimensionar canvas al cambiar tamaño de ventana
+        window.addEventListener('resize', () => {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        });
+    </script>
+</body>
+</html>
